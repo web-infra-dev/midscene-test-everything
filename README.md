@@ -58,6 +58,15 @@ Run automated tests on physical iPhones over Mac Bluetooth HID with zero jailbre
 
 Get started: [`ios-airlink`](./packages/ios-airlink/README.md)
 
+### ✍️ PhysiClaw Robotic Stylus × Physical Phone
+
+Connect a calibrated [PhysiClaw](https://github.com/physiclaw/PhysiClaw) rig over MCP to run Midscene Playground debugging and natural-language E2E tests on real phones.
+
+<!-- TODO: Replace with the PhysiClaw demo video (upload to GitHub to get a user-attachments URL). -->
+> 🎥 _Video placeholder: PhysiClaw demo coming soon._
+
+Get started: [`physiclaw`](./packages/physiclaw/README.md)
+
 ### 🤝 Showcase your solution
 
 We warmly welcome community contributions of successful integrations across different devices and scenarios! If you have built an alternative hardware solution, connectivity protocol, or unique platform practice, feel free to [open an issue](https://github.com/web-infra-dev/midscene-test-everything/issues/new) to let us know. We would love to feature and link your project right here for the community to see.
@@ -149,6 +158,7 @@ iOS AirLink and the MG400 service host many devices. Each one is at `http://<hos
 | --- | --- |
 | [`mg400-service`](./packages/robot-arm/mg400-service/README.md) | DOBOT MG400 device service, including setup, calibration, and touchscreen control |
 | [`arm-kit`](./packages/robot-arm/arm-kit/README.md) | Adapter API for integrating custom robot arms |
+| [`physiclaw`](./packages/physiclaw/README.md) | Operate a PhysiClaw rig over MCP with Midscene Connect |
 | [`ios-airlink`](./packages/ios-airlink/README.md) | Connect to and control physical iPhones from macOS |
 | [`robotics-vision`](./packages/shared/vision/README.md) | Cross-platform camera capture, ArUco screen calibration, and perspective correction |
 

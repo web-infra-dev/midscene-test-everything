@@ -1,0 +1,44 @@
+{
+  "name": "@midscene/physiclaw",
+  "version": "0.0.0",
+  "description": "Connect a PhysiClaw MCP device to Midscene.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/web-infra-dev/midscene-test-everything.git",
+    "directory": "packages/physiclaw"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "type": "module",
+  "files": ["dist"],
+  "bin": {
+    "midscene-physiclaw": "./dist/cli.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/device.d.ts",
+      "import": "./dist/device.js"
+    }
+  },
+  "scripts": {
+    "build": "rslib build",
+    "typecheck": "tsc --noEmit",
+    "test": "rstest run"
+  },
+  "dependencies": {
+    "@clack/prompts": "^0.11.0",
+    "@midscene/connect": "1.18.3-beta-20261124111518.0",
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "clipboardy": "^4.0.0",
+    "commander": "13.1.0",
+    "internal-ip": "9.0.0"
+  },
+  "devDependencies": {
+    "@rslib/core": "^0.18.3",
+    "@rstest/core": "0.12.0",
+    "@types/node": "^22.0.0",
+    "typescript": "^5.8.3"
+  }
+}

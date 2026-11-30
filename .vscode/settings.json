@@ -14,5 +14,5 @@
   "[yaml]": {
     "editor.defaultFormatter": "esbenp.prettier-vscode"
   },
-  "cSpell.words": ["airlink", "IOSHID", "midscene", "rsbuild"]
+  "cSpell.words": ["airlink", "IOSHID", "midscene", "physiclaw", "rsbuild"]
 }

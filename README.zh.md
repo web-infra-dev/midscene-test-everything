@@ -56,6 +56,15 @@
 
 开始使用：[`ios-airlink`](./packages/ios-airlink/README.zh.md)
 
+### ✍️ PhysiClaw 桌面机械臂 × 真机触控
+
+通过 MCP 接入已标定的 [PhysiClaw](https://github.com/physiclaw/PhysiClaw) 桌面机械臂，在真实手机上运行 Midscene Playground 可视化调试与自然语言端到端测试。
+
+<!-- TODO：替换为 PhysiClaw 演示视频（上传到 GitHub 获取 user-attachments 链接）。 -->
+> 🎥 _视频占位：PhysiClaw 演示视频即将补充。_
+
+开始使用：[`physiclaw`](./packages/physiclaw/README.zh.md)
+
 ### 🤝 欢迎贡献你的成功案例
 
 我们非常欢迎社区贡献更多不同设备与场景的成功接入实践！如果你有其他优秀的硬件方案、连接协议或独特平台的实战经验，欢迎[提交 Issue](https://github.com/web-infra-dev/midscene-test-everything/issues/new) 告诉我们。我们会把你的方案链接展示在这个版块，让更多开发者看到你的精彩实践。
@@ -145,6 +154,7 @@ iOS AirLink 与 MG400 服务会同时托管多台设备，每台设备的地址�
 | --- | --- |
 | [`mg400-service`](./packages/robot-arm/mg400-service/README.zh.md) | DOBOT MG400 设备服务，提供配置、校准和触屏操作 |
 | [`arm-kit`](./packages/robot-arm/arm-kit/README.zh.md) | 机械臂适配器接口，可用于接入自定义机械臂 |
+| [`physiclaw`](./packages/physiclaw/README.zh.md) | 通过 MCP 将 PhysiClaw 机械臂接入 Midscene Connect |
 | [`ios-airlink`](./packages/ios-airlink/README.md) | 在 macOS 上连接和控制 iPhone 真机 |
 | [`robotics-vision`](./packages/shared/vision/README.zh.md) | 跨平台摄像头采集、ArUco 屏幕标定与透视校正 |
 
