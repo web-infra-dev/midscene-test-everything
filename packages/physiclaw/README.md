@@ -49,10 +49,10 @@
 On the computer connected to the rig, start the PhysiClaw MCP server and complete the first-time calibration wizard if you haven't already:
 
 ```sh
-physiclaw mcp
+physiclaw mcp --no-ocr --no-icons
 ```
 
-If the MCP service is already running, continue to step 2.
+`--no-ocr --no-icons` disables PhysiClaw's built-in OCR and icon detection so `peek` returns frames much faster (Midscene uses its own vision model for grounding). If the MCP service is already running, continue to step 2.
 
 ### 2. Start the Adapter
 
@@ -155,7 +155,7 @@ try {
 
 | Symptom | What to check |
 | --- | --- |
-| **Repeated `peek` calls during preview** | Playground continuously polls for camera frames. PhysiClaw runs icon detection and OCR per frame, so each `peek` may take several seconds. Close Playground when not actively previewing. |
+| **Slow or repeated `peek` calls during preview** | Make sure PhysiClaw was started with `physiclaw mcp --no-ocr --no-icons` so `peek` skips OCR and icon detection. Playground continuously polls for preview frames while open — close Playground when not actively previewing. |
 | **Missing screen coordinates or offset taps** | Verify that `peek` returns an image with valid `width`/`height` and `coordinate_space: "phone_screen_normalized"` in `physiclaw/observation` metadata, then re-check alignment in PhysiClaw's calibration workflow. |
 | **Startup fails in CI or non-interactive shell** | Listening on `0.0.0.0` requires authentication. Set `MIDSCENE_CONNECT_TOKEN`, or pass `--host 127.0.0.1` for local-only access. |
 | **Requests fail after restarting `physiclaw mcp`** | The adapter holds a single MCP session opened at startup. Restart `@midscene/physiclaw` after restarting `physiclaw mcp`. |

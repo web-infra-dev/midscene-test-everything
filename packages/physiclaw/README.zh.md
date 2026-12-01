@@ -49,10 +49,10 @@
 在连接硬件的电脑上启动 PhysiClaw MCP 服务，如为首次使用请先按向导完成屏幕标定：
 
 ```sh
-physiclaw mcp
+physiclaw mcp --no-ocr --no-icons
 ```
 
-如果 MCP 服务已在运行，直接进入下一步。
+Midscene 使用自身的视觉模型定位元素，加上 `--no-ocr --no-icons` 可关闭 PhysiClaw 侧的 OCR 与图标检测，显著加快 `peek` 取图速度。如果 MCP 服务已在运行，直接进入下一步。
 
 ### 2. 启动适配器
 
@@ -155,7 +155,7 @@ try {
 
 | 现象 | 排查方式 |
 | --- | --- |
-| **预览时持续触发 `peek`** | Playground 会周期性轮询画面；PhysiClaw 每帧会执行图标检测和 OCR，单帧可能耗时数秒。不需要实时预览时关闭 Playground 即可停止。 |
+| **预览时 `peek` 较慢或持续触发** | 请确认启动命令带有 `--no-ocr --no-icons` 以跳过 PhysiClaw 的 OCR 和图标检测；Playground 打开时会持续轮询画面，不需要实时预览时关闭即可。 |
 | **提示缺少屏幕坐标或点击偏移** | 检查 `peek` 返回图像的 `physiclaw/observation` 元数据是否包含有效宽高以及 `coordinate_space: "phone_screen_normalized"`，并重新通过 PhysiClaw 标定流程核对画面与手机位置。 |
 | **在 CI 或非交互终端启动失败** | 默认监听 `0.0.0.0` 会启用鉴权，请设置环境变量 `MIDSCENE_CONNECT_TOKEN`，或传入 `--host 127.0.0.1` 仅限本机访问。 |
 | **重启 `physiclaw mcp` 后调用失败** | 适配器在启动时建立单次 MCP 会话。重启 `physiclaw mcp` 后请同步重启 `@midscene/physiclaw`。 |
