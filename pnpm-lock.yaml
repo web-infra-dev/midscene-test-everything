@@ -127,6 +127,34 @@ importers:
         specifier: ^5.8.3
         version: 5.9.3
 
+  packages/ios-esp32:
+    dependencies:
+      '@clack/prompts':
+        specifier: ^0.11.0
+        version: 0.11.0
+      '@midscene/connect':
+        specifier: 1.18.3-beta-20261124111518.0
+        version: 1.18.3-beta-20261124111518.0(@types/node@22.20.5)(ws@8.22.1)
+      commander:
+        specifier: 13.1.0
+        version: 13.1.0
+      execa:
+        specifier: 8.0.1
+        version: 8.0.1
+    devDependencies:
+      '@rslib/core':
+        specifier: ^0.18.3
+        version: 0.18.6(typescript@5.9.3)
+      '@rstest/core':
+        specifier: 0.12.0
+        version: 0.12.0(core-js@3.47.0)
+      '@types/node':
+        specifier: ^22.0.0
+        version: 22.20.5
+      typescript:
+        specifier: ^5.8.3
+        version: 5.9.3
+
   packages/robot-arm/adapter-mg400:
     dependencies:
       '@awo00/smb2':
