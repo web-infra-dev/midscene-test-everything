@@ -19,7 +19,7 @@ const fixture = ts.transpileModule(
   },
 ).outputText;
 
-const device = '0123456789ab';
+const explicitDevice = 'user-supplied-selector';
 
 async function startBridge(
   scenario: 'recover' | 'timeout' | 'single' | 'empty' | 'multiple',
@@ -35,7 +35,7 @@ async function startBridge(
     [
       join(import.meta.dirname, '../dist/commands.js'),
       ...(scenario === 'recover' || scenario === 'timeout'
-        ? ['--device', device]
+        ? ['--device', explicitDevice]
         : []),
       '--port',
       '0',
@@ -126,8 +126,8 @@ test('serves a recovered screenshot and sends each requested gesture once', asyn
   assert.deepEqual(
     commands.filter(([command]) => command === 'io'),
     [
-      ['io', '--device', device, '--', 'tap', '25,51'],
-      ['io', '--device', device, '--', 'swipe', '50,160,50,40'],
+      ['io', '--device', explicitDevice, '--', 'tap', '25,51'],
+      ['io', '--device', explicitDevice, '--', 'swipe', '50,160,50,40'],
     ],
   );
 });
@@ -181,7 +181,6 @@ test('exposes keyboard actions together and validates text before replacing it',
     commands.map((args) => args.slice(args.indexOf('--') + 1)),
     [
       ['keys', 'cmd+a'],
-      ['keys', 'backspace'],
       ['text', '--hello'],
       ['keys', 'ctrl+enter'],
     ],
@@ -196,7 +195,11 @@ test('selects the only online paired board and sends gestures to it', async () =
   );
   assert.deepEqual(
     (await bridge.commands()).filter(([command]) => command !== 'device'),
-    [['devices'], ['version'], ['io', '--device', device, '--', 'tap', '1,2']],
+    [
+      ['devices'],
+      ['version'],
+      ['io', '--device', '0123456789ab', '--', 'tap', '1,2'],
+    ],
   );
 });
 

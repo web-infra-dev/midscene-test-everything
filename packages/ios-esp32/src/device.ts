@@ -71,7 +71,10 @@ const pointArg = ({ x, y }: Point) => `${Math.round(x)},${Math.round(y)}`;
 const esp32Device: DeviceDefinition<DeviceOptions> = {
   name: 'ESP32 Agent for iPhone',
   description:
-    'Controls an iPhone via ESP32 Agent. Tap a text field to focus it before entering printable ASCII text. Use singleAction for scroll. Swipe speed is fixed by the board; for fine wheel-picker adjustments, tap adjacent items directly.',
+    'Controls an iPhone via ESP32 Agent. Focus the text field before typing. ' +
+    'Printable ASCII is sent as hardware keystrokes. For literal English, if Chinese candidates are visible, use the keyboard picker to select an English keyboard before typing. ' +
+    'Check the resulting text. If letters became Chinese characters, switch to English before replacing the field; if English is unavailable, report the mismatch. ' +
+    'Use singleAction for scroll. Swipe speed is fixed by the board; for fine wheel-picker adjustments, tap adjacent items directly.',
   pointerType: 'touch',
   options: {
     type: 'object',
@@ -172,8 +175,12 @@ const esp32Device: DeviceDefinition<DeviceOptions> = {
             throw new Error('ESP32 Agent only supports printable ASCII text.');
           }
           if (opts?.focusOnly) return;
-          if (opts?.replace) await clearInput();
-          if (text) await client.io('text', [text]);
+          if (!text) {
+            if (opts?.replace) await clearInput();
+            return;
+          }
+          if (opts?.replace) await keyboardPress('cmd+a');
+          await client.io('text', [text]);
         },
       },
     };

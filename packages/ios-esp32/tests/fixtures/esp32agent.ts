@@ -19,6 +19,8 @@ if (command === 'devices') {
     paired: true,
   };
   const devices = [{ ...board, id: '000000001111', paired: false }];
+  if (scenario === 'single')
+    devices.push({ ...board, platform: 'android', id: '000000003333' });
   if (scenario !== 'empty') devices.push(board);
   if (scenario === 'multiple') devices.push({ ...board, id: '000000002222' });
   data = { devices };

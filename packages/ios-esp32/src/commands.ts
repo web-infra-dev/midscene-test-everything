@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-import { styleText } from 'node:util';
 import { serveDevice } from '@midscene/connect/server';
+import chalk, { chalkStderr } from 'chalk';
 import { Command } from 'commander';
 import esp32Device from './device.js';
 import { getBoardIdentity, resolveDevice } from './esp32agent.js';
@@ -31,11 +31,13 @@ async function main() {
     }>();
 
   const board = await resolveDevice(values.device);
+
   const served = await serveDevice(esp32Device, {
     host: values.host,
     port: values.port,
     options: { device: board.id, staleRetryMs: values.staleRetryMs },
   });
+
   const { url, token } = served;
 
   const stop = () => {
@@ -46,14 +48,19 @@ async function main() {
 
   const interactive = process.stdout.isTTY;
   const row = (label: string, value: string) =>
-    `  ${styleText('bold', label.padEnd(9))}${value}`;
+    `  ${chalk.dim(label.padEnd(9))}${value}`;
 
   if (interactive) {
     console.log(
-      `\n  ${styleText('bold', 'Midscene Connect')}\n  ${styleText('cyan', url)}\n`,
+      `\n  ${chalk.bold('Midscene Connect')}\n  ${chalk.bold.cyan(url)}\n`,
     );
-    console.log(row('Docs', `${url}/api/docs/`));
-    console.log(row('Token', token ?? 'Not required on localhost'));
+    console.log(row('Docs', chalk.underline(`${url}/api/docs/`)));
+    console.log(
+      row(
+        'Token',
+        token ? chalk.yellow(token) : chalk.dim('Not required on localhost'),
+      ),
+    );
   } else {
     console.log(`Connect URL: ${url}`);
     console.log(`API docs: ${url}/api/docs/`);
@@ -63,15 +70,19 @@ async function main() {
   const info = board.name
     ? board
     : await getBoardIdentity(board.id).catch(() => undefined);
-  const identity = [info?.id || board.id, info?.name]
+  const id = info?.id || board.id;
+  const identity = [interactive ? chalk.green(id) : id, info?.name]
     .filter(Boolean)
-    .join(' · ');
+    .join(interactive ? chalk.dim(' · ') : ' · ');
   console.log(
     interactive ? `\n${row('Device', identity)}\n` : `Device: ${identity}`,
   );
 }
 
 main().catch((error: unknown) => {
-  console.error(error instanceof Error ? error.message : String(error));
+  const message = error instanceof Error ? error.message : String(error);
+  console.error(
+    message.replace(/`[^`\n]+`/g, (command) => chalkStderr.cyan(command)),
+  );
   process.exitCode = 1;
 });

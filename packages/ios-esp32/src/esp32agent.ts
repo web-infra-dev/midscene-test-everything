@@ -49,17 +49,6 @@ async function run(args: string[], timeout = commandTimeoutMs) {
   return response.data;
 }
 
-const boardIdPattern = /^(?:[\da-f]{4}|[\da-f]{12})$/i;
-
-export function assertBoardId(id: string): string {
-  if (!boardIdPattern.test(id)) {
-    throw new Error(
-      `Invalid board ID "${id}". Expected a 4- or 12-digit hexadecimal ID.`,
-    );
-  }
-  return id;
-}
-
 interface Board {
   id: string;
   name: string;
@@ -73,9 +62,9 @@ type DeviceIdentity = { id: string; name?: string };
 export async function resolveDevice(
   configured?: string,
 ): Promise<DeviceIdentity> {
-  if (configured !== undefined) return { id: assertBoardId(configured) };
+  if (configured !== undefined) return { id: configured };
   if (process.env.ESP32AGENT_DEVICE)
-    return { id: assertBoardId(process.env.ESP32AGENT_DEVICE) };
+    return { id: process.env.ESP32AGENT_DEVICE };
   const result = (await run(['devices'])) as { devices?: Board[] } | undefined;
   if (!Array.isArray(result?.devices)) {
     throw new Error('esp32agent devices returned an invalid device list.');
@@ -89,11 +78,10 @@ export async function resolveDevice(
   );
   if (!boards.length) {
     throw new Error(
-      'No online, paired iPhone boards found. Power on the board, pair it with esp32agent pair if needed, and run esp32agent devices.',
+      'No online, paired iPhone boards found. Power on the board, run `esp32agent pair` if needed, then run `esp32agent devices`.',
     );
   }
-  if (boards.length === 1)
-    return { id: assertBoardId(boards[0].id), name: boards[0].name };
+  if (boards.length === 1) return boards[0];
 
   if (!process.stdin.isTTY || !process.stdout.isTTY) {
     const list = boards
@@ -112,7 +100,7 @@ export async function resolveDevice(
     })),
   });
   if (isCancel(choice)) throw new Error('Device selection cancelled.');
-  return { id: assertBoardId(choice.id), name: choice.name };
+  return choice;
 }
 
 export async function getBoardIdentity(device: string) {

@@ -101,7 +101,7 @@ try {
 ## ℹ️ Device Capabilities & Notes
 
 - **Scrolling:** Single directional scrolling (`singleAction`), backed by an ESP32 Agent swipe. Swipe speed is controlled by the board.
-- **Keyboard input:** Tap a text field to focus it before entering printable ASCII text. Clear and replace send `Cmd+A` followed by `Backspace`; actual behavior depends on the focused iPhone app.
+- **Keyboard input:** Tap a text field to focus it before entering printable ASCII text. Replace selects all with `Cmd+A` and types over the selection. Clear sends `Cmd+A` followed by `Backspace`; actual behavior depends on the focused iPhone app.
 - **Stale screenshot retry:** When `esp32agent` marks a frame as stale, the adapter retries within an additional 10-second budget by default. Use `--stale-retry-ms 30000` to wait longer, or `--stale-retry-ms 0` to disable retries.
 
 ## 🛠️ Troubleshooting
