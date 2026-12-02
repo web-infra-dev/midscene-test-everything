@@ -13,6 +13,12 @@
   <a href="./README.md">English</a> / 简体中文
 </p>
 
+<p align="center">
+  <video src="https://lf3-static.bytednsdoc.com/obj/eden-cn/abjup/ljhwZthlaukjlkulzlp/midscene-test-everything/ios-esp32-demo.mp4" controls width="760">
+    <a href="https://lf3-static.bytednsdoc.com/obj/eden-cn/abjup/ljhwZthlaukjlkulzlp/midscene-test-everything/ios-esp32-demo.mp4">🎥 查看演示视频（MP4）</a>
+  </video>
+</p>
+
 ## 💡 简介
 
 传统 iOS E2E 测试往往受困于开发者模式、Xcode 签名和证书过期问题。`@midscene/ios-esp32` 基于 [esp32-iphone-agent](https://github.com/onehumanbeing/esp32-iphone-agent) 与 [Midscene Connect](https://github.com/web-infra-dev/midscene/tree/main/packages/connect)，通过一块外置 ESP32 硬件板子完成屏幕采集与蓝牙 HID 操控，让你用 Midscene 的自然语言交互与断言能力（`aiAct` / `aiAssert` / `aiQuery` / Playground）直接测试任意 iPhone 真机应用——既不需要改动手机，也不强依赖 Mac 原生蓝牙（如需纯 Mac 方案可看 [`ios-airlink`](../ios-airlink/README.zh.md)）。

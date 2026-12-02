@@ -13,6 +13,12 @@
   English / <a href="./README.zh.md">简体中文</a>
 </p>
 
+<p align="center">
+  <video src="https://lf3-static.bytednsdoc.com/obj/eden-cn/abjup/ljhwZthlaukjlkulzlp/midscene-test-everything/ios-esp32-demo.mp4" controls width="760">
+    <a href="https://lf3-static.bytednsdoc.com/obj/eden-cn/abjup/ljhwZthlaukjlkulzlp/midscene-test-everything/ios-esp32-demo.mp4">🎥 Watch demo video (MP4)</a>
+  </video>
+</p>
+
 ## 💡 Overview
 
 Traditional iOS E2E testing is often held back by Developer Mode, Xcode signing, and expiring certificates. Built on [esp32-iphone-agent](https://github.com/onehumanbeing/esp32-iphone-agent) and [Midscene Connect](https://github.com/web-infra-dev/midscene/tree/main/packages/connect), `@midscene/ios-esp32` offloads screen capture and Bluetooth HID control to an external ESP32 board, bringing Midscene's natural-language E2E testing (`aiAct`, `aiAssert`, `aiQuery`, and Playground) to any real iPhone without touching device settings or relying on macOS native Bluetooth (for a Mac-only setup without extra hardware, see [`ios-airlink`](../ios-airlink/README.md)).
