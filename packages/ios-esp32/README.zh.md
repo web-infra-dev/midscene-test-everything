@@ -14,9 +14,7 @@
 </p>
 
 <p align="center">
-  <video src="https://lf3-static.bytednsdoc.com/obj/eden-cn/abjup/ljhwZthlaukjlkulzlp/midscene-test-everything/ios-esp32-demo.mp4" controls width="760">
-    <a href="https://lf3-static.bytednsdoc.com/obj/eden-cn/abjup/ljhwZthlaukjlkulzlp/midscene-test-everything/ios-esp32-demo.mp4">🎥 查看演示视频（MP4）</a>
-  </video>
+  <img alt="@midscene/ios-esp32 演示" width="760" src="https://lf3-static.bytednsdoc.com/obj/eden-cn/abjup/ljhwZthlaukjlkulzlp/midscene-test-everything/ios-esp32-demo.webp" />
 </p>
 
 ## 💡 简介
