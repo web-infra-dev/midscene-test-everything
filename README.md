@@ -168,6 +168,7 @@ iOS AirLink and the MG400 service host many devices. Each one is at `http://<hos
 | --- | --- |
 | [`mg400-service`](./packages/robot-arm/mg400-service/README.md) | DOBOT MG400 device service, including setup, calibration, and touchscreen control |
 | [`arm-kit`](./packages/robot-arm/arm-kit/README.md) | Adapter API for integrating custom robot arms |
+| [`screen-relay`](./packages/screen-relay/README.md) | Connect a local, remote, or virtual desktop to Midscene Connect |
 | [`ios-airlink`](./packages/ios-airlink/README.md) | Connect to and control physical iPhones from macOS |
 | [`ios-esp32`](./packages/ios-esp32/README.md) | Run Midscene E2E tests on real iPhones via an `esp32-iphone-agent` board |
 | [`robotics-vision`](./packages/shared/vision/README.md) | Cross-platform camera capture, ArUco screen calibration, and perspective correction |
