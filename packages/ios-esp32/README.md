@@ -13,9 +13,7 @@
   English / <a href="./README.zh.md">简体中文</a>
 </p>
 
-<p align="center">
-  <img alt="@midscene/ios-esp32 demo" width="760" src="https://lf3-static.bytednsdoc.com/obj/eden-cn/abjup/ljhwZthlaukjlkulzlp/midscene-test-everything/ios-esp32-demo.webp" />
-</p>
+https://github.com/user-attachments/assets/85f0fa37-1629-4aab-9c3d-3fbcec7fcec2
 
 ## 💡 Overview
 
