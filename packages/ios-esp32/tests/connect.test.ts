@@ -72,12 +72,20 @@ async function startBridge(
   assert.ok(url, `Expected the Connect URL, got ${line}`);
 
   return {
-    request(path: string, body?: Record<string, unknown>) {
-      const init = body && {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(body),
-      };
+    request(
+      path: string,
+      body?: Record<string, unknown>,
+      headers?: Record<string, string>,
+    ) {
+      const init = body
+        ? {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', ...headers },
+            body: JSON.stringify(body),
+          }
+        : headers
+          ? { headers }
+          : undefined;
       return fetch(`${url}/api${path}`, {
         ...init,
         signal: AbortSignal.timeout(6_000),
@@ -214,5 +222,18 @@ test('lists candidate IDs for non-interactive callers with multiple boards', asy
   await assert.rejects(
     startBridge('multiple'),
     /--device <id>[\s\S]*0123456789ab[\s\S]*000000002222/,
+  );
+});
+
+test('enforces --token on API requests when provided', async () => {
+  const bridge = await startBridge('recover', '--token', 'secret-token');
+  assert.equal((await bridge.request('/info')).status, 401);
+  assert.equal(
+    (
+      await bridge.request('/info', undefined, {
+        Authorization: 'Bearer secret-token',
+      })
+    ).status,
+    200,
   );
 });

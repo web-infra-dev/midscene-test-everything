@@ -16,6 +16,10 @@ async function main() {
     .option('--host <host>', 'Listen address', '127.0.0.1')
     .option('--port <port>', 'Listen port', Number, 5820)
     .option(
+      '--token <token>',
+      'Bearer token for API access (generated automatically on non-loopback hosts)',
+    )
+    .option(
       '--stale-retry-ms <ms>',
       'Additional screenshot retry time in milliseconds',
       Number,
@@ -27,14 +31,20 @@ async function main() {
       device?: string;
       host: string;
       port: number;
+      token?: string;
       staleRetryMs: number;
     }>();
+
+  if (values.token !== undefined && !values.token.trim()) {
+    throw new Error('Token must not be empty.');
+  }
 
   const board = await resolveDevice(values.device);
 
   const served = await serveDevice(esp32Device, {
     host: values.host,
     port: values.port,
+    token: values.token,
     options: { device: board.id, staleRetryMs: values.staleRetryMs },
   });
 
