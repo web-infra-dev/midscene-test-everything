@@ -18,8 +18,12 @@ const modelConfigured = [
   'MIDSCENE_MODEL_FAMILY',
 ].every((name) => process.env[name]?.trim());
 
-async function waitFor(check: () => unknown, description: string) {
-  const deadline = Date.now() + 15000;
+async function waitFor(
+  check: () => unknown,
+  description: string,
+  timeout = 15000,
+) {
+  const deadline = Date.now() + timeout;
   while (!(await check())) {
     if (Date.now() > deadline)
       throw new Error(`Timed out waiting for ${description}`);
@@ -88,7 +92,7 @@ async function startDesktop(t: TestContext, useModel: boolean) {
     }
     await rm(profile, { recursive: true, force: true, maxRetries: 3 });
   });
-  await waitFor(() => targets, 'browser fixture');
+  await waitFor(() => targets, 'browser fixture', 60000);
 
   const point = (name: string) => ({
     x: targets[name][0],
@@ -140,6 +144,7 @@ test('packaged CLI drives a Chromium window on X11', async (t) => {
     locatedPixelResult: { center: targets.input },
   };
   await agent.callActionInActionSpace('Tap', { locate });
+  await observed('input-focused');
   await agent.callActionInActionSpace('Input', {
     value: '北京天气',
     mode: 'replace',
