@@ -93,6 +93,7 @@ for (const backend of ['x11', 'windows']) {
     let clipboard = '';
     let rejectPaste = false;
     let rejectRead = false;
+    let rejectRestore = false;
     const keys: number[][] = [];
     const pasted: string[] = [];
     const server = createServer(async (req, res) => {
@@ -115,6 +116,10 @@ for (const backend of ['x11', 'windows']) {
       for await (const chunk of req) chunks.push(chunk);
       const body = Buffer.concat(chunks);
       if (req.url === '/clipboard') {
+        if (rejectRestore && body.toString() === 'prior selection')
+          return res
+            .writeHead(503)
+            .end(JSON.stringify({ error: 'clipboard_unavailable' }));
         clipboard = body.toString();
         return res.end(JSON.stringify({ length: body.length }));
       }
@@ -168,6 +173,15 @@ for (const backend of ['x11', 'windows']) {
     rejectPaste = true;
     await expect(type()).rejects.toThrow(/ACTION_FAILED/);
     expect(clipboard).toBe('prior selection');
+
+    rejectRestore = true;
+    await expect(type()).rejects.toThrow(/Another controller holds control/);
+
+    clipboard = 'prior selection';
+    rejectPaste = false;
+    await expect(type()).rejects.toThrow(
+      /could not reach the desktop clipboard/,
+    );
   });
 }
 

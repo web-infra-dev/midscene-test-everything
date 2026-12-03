@@ -115,4 +115,4 @@ node --env-file=.env desktop-test.mjs
 | --- | --- |
 | 有截图，但键鼠操作报 `Another controller holds control` 或 `A viewer took control` | 检查是否有 Viewer 持有控制权。空闲时打开 Viewer 也可能自动取得控制权，点击 **Release control** 或关闭页面后重试。 |
 | macOS 上画面黑屏或输入无响应 | 在被测 Mac 的「系统设置 → 隐私与安全性」中，给启动 relay 的终端授予录屏和辅助功能权限，然后重启 relay。 |
-| 文本输入报剪贴板错误 | 在 Windows 或无 IME 支持的桌面上，`typeText` 会通过剪贴板粘贴并在之后还原原内容。若桌面剪贴板超过 256 KiB 或暂时不可用，清空/缩减剪贴板后重试。 |
+| 文本输入报剪贴板错误 | 支持剪贴板时，Windows 优先粘贴所有文本。其他桌面缺少输入法（IME）支持时，优先粘贴含非 ASCII 字符的文本。仅备份和恢复纯文本。请确认剪贴板可访问，且原有文本和待粘贴文本按 UTF-8 编码后均不超过 256 KiB。 |

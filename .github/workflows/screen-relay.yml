@@ -63,11 +63,13 @@ jobs:
       - name: Test desktop actions and configured visual model
         run: pnpm --filter @midscene/screen-relay test:desktop
         env:
+          # Ark IPv4 connections from GitHub runners can take longer than Node's default 250 ms.
+          NODE_OPTIONS: ${{ env.NODE_OPTIONS }} --network-family-autoselection-attempt-timeout=2000
           MIDSCENE_RUN_DIR: ${{ runner.temp }}/midscene_run
           MIDSCENE_MODEL_API_KEY: ${{ (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && secrets.MIDSCENE_MODEL_API_KEY || '' }}
-          MIDSCENE_MODEL_BASE_URL: ${{ vars.MIDSCENE_MODEL_BASE_URL }}
-          MIDSCENE_MODEL_NAME: ${{ vars.MIDSCENE_MODEL_NAME }}
-          MIDSCENE_MODEL_FAMILY: ${{ vars.MIDSCENE_MODEL_FAMILY }}
+          MIDSCENE_MODEL_BASE_URL: ${{ (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && secrets.MIDSCENE_MODEL_BASE_URL || '' }}
+          MIDSCENE_MODEL_NAME: ${{ (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && secrets.MIDSCENE_MODEL_NAME || '' }}
+          MIDSCENE_MODEL_FAMILY: ${{ (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && secrets.MIDSCENE_MODEL_FAMILY || '' }}
       - name: Upload AI report
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
