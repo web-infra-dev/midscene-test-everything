@@ -46,7 +46,7 @@ Automate physical touchscreens (car cockpits, industrial panels) via a robotic a
   </tr>
   <tr>
     <td><video src="https://github.com/user-attachments/assets/a8946f0f-245d-48aa-832e-8d77eb700bca" controls width="100%"></video></td>
-    <td><video src="https://github.com/user-attachments/assets/e1457d75-d693-40b7-b478-d3f49108a1a6" controls width="100%"></video></td>
+    <td><video src="https://github.com/user-attachments/assets/d7a7594c-bd23-4354-a762-d6f727ecc6ef" controls width="100%"></video></td>
   </tr>
 </table>
 

@@ -44,7 +44,7 @@
   </tr>
   <tr>
     <td><video src="https://github.com/user-attachments/assets/a8946f0f-245d-48aa-832e-8d77eb700bca" controls width="100%"></video></td>
-    <td><video src="https://github.com/user-attachments/assets/92ce9e69-ada6-46c3-a8f4-dba8d3b7a4ed" controls width="100%"></video></td>
+    <td><video src="https://github.com/user-attachments/assets/75f45f0e-daa9-464e-bfba-c68b09762d2e" controls width="100%"></video></td>
   </tr>
 </table>
 
