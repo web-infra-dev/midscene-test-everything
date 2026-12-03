@@ -244,11 +244,16 @@ const device: DeviceDefinition<{ relayUrl?: string }> = {
         } as const;
         const edge = scrollType !== 'singleAction';
         const way = edge ? edges[scrollType] : direction;
-        const steps = edge ? 24 : Math.max(1, Math.round(distance / 120));
-        await relay.scroll(x, y, {
-          dx: way === 'left' ? -steps : way === 'right' ? steps : 0,
-          dy: way === 'up' ? -steps : way === 'down' ? steps : 0,
-        });
+        // Browsers can coalesce a large burst and cap it at one viewport.
+        const batches = edge ? 12 : 1;
+        const steps = edge ? 2 : Math.max(1, Math.round(distance / 120));
+        for (let i = 0; i < batches; i++) {
+          if (i > 0) await delay(80);
+          await relay.scroll(x, y, {
+            dx: way === 'left' ? -steps : way === 'right' ? steps : 0,
+            dy: way === 'up' ? -steps : way === 'down' ? steps : 0,
+          });
+        }
       };
     }
     return { screenshot, actions };

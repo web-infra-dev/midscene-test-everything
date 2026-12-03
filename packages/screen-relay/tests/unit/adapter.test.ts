@@ -230,7 +230,7 @@ test('translates key combos and scroll parameters for screen-relay', async (t) =
   expect(keyCodes(inputs[4])).toEqual([44]);
 
   await request(url, 'primitives/scroll', { scrollType: 'scrollToTop' });
-  const scrollBatch = inputs[5];
+  const scrollBatch = Buffer.concat(inputs.slice(5));
   let totalDelta = 0;
   for (let i = 0; i < scrollBatch.length; i += 16) {
     if (scrollBatch.readUInt8(i) === 6)

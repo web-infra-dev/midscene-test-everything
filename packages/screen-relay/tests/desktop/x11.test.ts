@@ -27,7 +27,7 @@ async function waitFor(check: () => unknown, description: string) {
   }
 }
 
-type BrowserEvent = { type: string; value?: string; scrollTop?: number };
+type BrowserEvent = { type: string; value?: string };
 async function startDesktop(t: TestContext, useModel: boolean) {
   const url = await startCli(t, []);
   const screenshot = () => request(url, 'screenshot');
@@ -155,14 +155,25 @@ test('packaged CLI drives a Chromium window on X11', async (t) => {
     await action(name, { point: point(target) });
     await observed(target);
   }
-  await action('scroll', {
-    direction: 'down',
+  const scrollTarget = {
+    center: targets.scroll,
+    rect: {
+      left: point('scroll').x,
+      top: point('scroll').y,
+      width: 1,
+      height: 1,
+    },
+  };
+  await agent.callActionInActionSpace('Scroll', {
+    scrollType: 'scrollToBottom',
     locate: {
-      center: targets.scroll,
-      rect: { left: 0, top: 0, width: 1, height: 1 },
+      prompt: 'scrollable list',
+      locatedPixelResult: scrollTarget,
     },
   });
-  await observed('scroll', (event) => (event.scrollTop ?? 0) > 0);
+  await observed('last-item-visible');
+  await action('scroll', { direction: 'up', locate: scrollTarget });
+  await observed('scroll-up');
   await action('dragAndDrop', {
     from: point('dragSource'),
     to: point('dropTarget'),
