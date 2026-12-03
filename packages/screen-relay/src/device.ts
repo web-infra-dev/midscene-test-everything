@@ -191,7 +191,7 @@ const device: DeviceDefinition<{ relayUrl?: string }> = {
             if (replace) await clear();
             await relay.key(`${modifier}+v`);
             // The key acknowledgement can precede the application's clipboard read.
-            await delay(windows ? 200 : 50);
+            await delay(200);
           } catch (error) {
             failed = true;
             throw error;
