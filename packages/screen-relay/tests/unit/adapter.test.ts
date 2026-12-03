@@ -203,18 +203,20 @@ test('translates key combos and scroll parameters for screen-relay', async (t) =
   const url = await startCli(t, [], {
     MIDSCENE_SCREEN_RELAY_URL: `http://127.0.0.1:${(server.address() as AddressInfo).port}`,
   });
-  await request(url, 'primitives/keyboardPress', { key: 'Control+A' });
+  await request(url, 'primitives/keyboardPress', { key: 'Control + A' });
   await request(url, 'primitives/keyboardPress', { key: 'Command+V' });
   await request(url, 'primitives/keyboardPress', { key: 'Del' });
   await request(url, 'primitives/keyboardPress', { key: ' ' });
+  await request(url, 'primitives/keyboardPress', { key: 'Spacebar' });
   // HID codes: ControlLeft=224, KeyA=4 (no ShiftLeft=225), MetaLeft=227, KeyV=25, Delete=76, Space=44
   expect(keyCodes(inputs[0])).toEqual([224, 4]);
   expect(keyCodes(inputs[1])).toEqual([227, 25]);
   expect(keyCodes(inputs[2])).toEqual([76]);
   expect(keyCodes(inputs[3])).toEqual([44]);
+  expect(keyCodes(inputs[4])).toEqual([44]);
 
   await request(url, 'primitives/scroll', { scrollType: 'scrollToTop' });
-  const scrollBatch = inputs[4];
+  const scrollBatch = inputs[5];
   let totalDelta = 0;
   for (let i = 0; i < scrollBatch.length; i += 16) {
     if (scrollBatch.readUInt8(i) === 6)

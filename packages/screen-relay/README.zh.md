@@ -14,6 +14,10 @@
   <a href="./README.md">English</a> / 简体中文
 </p>
 
+<table align="center">
+  <tr><td width="480"><video src="https://github.com/user-attachments/assets/e2c4ab5f-9780-46f4-a8e1-8480e5669d1d" controls width="100%"></video></td></tr>
+</table>
+
 ## 🔌 工作原理
 
 ```text
@@ -47,7 +51,7 @@ npx screen-relay up -d
 将 `<viewer-url>` 替换为上一步的完整 **Viewer URL**，运行以下命令。
 
 ```sh
-npx @midscene/screen-relay --relay-url '<viewer-url>'
+npx @midscene/screen-relay --relay-url "<viewer-url>"
 ```
 
 保持服务运行。将终端打印的 **Connect URL** 填入测试脚本。
@@ -55,7 +59,7 @@ npx @midscene/screen-relay --relay-url '<viewer-url>'
 要在 Playground 中预览桌面，请将 `<connect-url>` 替换为上面的 **Connect URL**，再在另一个终端运行以下命令。
 
 ```sh
-npx @midscene/connect playground --url '<connect-url>'
+npx @midscene/connect playground --url "<connect-url>"
 ```
 
 <details>
@@ -75,7 +79,7 @@ npx @midscene/connect playground --url '<connect-url>'
 ```sh
 pnpm install --frozen-lockfile
 pnpm --filter @midscene/screen-relay... -r build
-pnpm --filter @midscene/screen-relay exec midscene-screen-relay --relay-url '<viewer-url>'
+pnpm --filter @midscene/screen-relay exec midscene-screen-relay --relay-url "<viewer-url>"
 ```
 
 </details>
@@ -87,7 +91,10 @@ pnpm --filter @midscene/screen-relay exec midscene-screen-relay --relay-url '<vi
 ```js
 import { agentOverConnectProtocol } from '@midscene/connect';
 
-const agent = await agentOverConnectProtocol({ url: 'http://127.0.0.1:5820' });
+const agent = await agentOverConnectProtocol({
+  url: 'http://127.0.0.1:5820',
+  // token: process.env.MIDSCENE_CONNECT_TOKEN, // 监听非回环地址时传入终端打印的 Token
+});
 try {
   await agent.aiAct('点击浏览器地址栏，输入 https://example.com 并回车');
   await agent.aiAssert('网页正文中显示了 Example Domain 标题');
@@ -108,3 +115,4 @@ node --env-file=.env desktop-test.mjs
 | --- | --- |
 | 有截图，但键鼠操作报 `Another controller holds control` 或 `A viewer took control` | 检查是否有 Viewer 持有控制权。空闲时打开 Viewer 也可能自动取得控制权，点击 **Release control** 或关闭页面后重试。 |
 | macOS 上画面黑屏或输入无响应 | 在被测 Mac 的「系统设置 → 隐私与安全性」中，给启动 relay 的终端授予录屏和辅助功能权限，然后重启 relay。 |
+| 文本输入报剪贴板错误 | 在 Windows 或无 IME 支持的桌面上，`typeText` 会通过剪贴板粘贴并在之后还原原内容。若桌面剪贴板超过 256 KiB 或暂时不可用，清空/缩减剪贴板后重试。 |

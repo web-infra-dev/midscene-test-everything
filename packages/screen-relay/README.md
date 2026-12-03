@@ -14,6 +14,10 @@
   English / <a href="./README.zh.md">简体中文</a>
 </p>
 
+<table align="center">
+  <tr><td width="480"><video src="https://github.com/user-attachments/assets/e2c4ab5f-9780-46f4-a8e1-8480e5669d1d" controls width="100%"></video></td></tr>
+</table>
+
 ## 🔌 How it works
 
 ```text
@@ -47,7 +51,7 @@ On the same machine, use the full **Viewer URL** printed in the terminal. For te
 Replace `<viewer-url>` with the full **Viewer URL** from step 1 and run the command below.
 
 ```sh
-npx @midscene/screen-relay --relay-url '<viewer-url>'
+npx @midscene/screen-relay --relay-url "<viewer-url>"
 ```
 
 Leave the service running. Copy the **Connect URL** from the terminal into your test script.
@@ -55,7 +59,7 @@ Leave the service running. Copy the **Connect URL** from the terminal into your 
 To preview the desktop in Playground, replace `<connect-url>` with the printed **Connect URL** and run this command in another terminal.
 
 ```sh
-npx @midscene/connect playground --url '<connect-url>'
+npx @midscene/connect playground --url "<connect-url>"
 ```
 
 <details>
@@ -75,7 +79,7 @@ See the [contributing guide](../../CONTRIBUTING.md) to set up pnpm, then build a
 ```sh
 pnpm install --frozen-lockfile
 pnpm --filter @midscene/screen-relay... -r build
-pnpm --filter @midscene/screen-relay exec midscene-screen-relay --relay-url '<viewer-url>'
+pnpm --filter @midscene/screen-relay exec midscene-screen-relay --relay-url "<viewer-url>"
 ```
 
 </details>
@@ -87,7 +91,10 @@ Open a browser on the desktop under test. In your test project, run `npm install
 ```js
 import { agentOverConnectProtocol } from '@midscene/connect';
 
-const agent = await agentOverConnectProtocol({ url: 'http://127.0.0.1:5820' });
+const agent = await agentOverConnectProtocol({
+  url: 'http://127.0.0.1:5820',
+  // token: process.env.MIDSCENE_CONNECT_TOKEN, // required when listening on a non-loopback host
+});
 try {
   await agent.aiAct('Click the browser address bar, enter https://example.com and press Enter');
   await agent.aiAssert('The page displays the heading Example Domain');
@@ -108,3 +115,4 @@ Press Ctrl+C in the adapter terminal to close the Connect service. Run `npx scre
 | --- | --- |
 | Screenshots work, but input fails with `Another controller holds control` or `A viewer took control` | A viewer can take control automatically when the desktop is idle. Select **Release control** in the viewer or close it, then retry. |
 | A Mac shows a black screen or ignores input | In **System Settings → Privacy & Security** on the Mac under test, grant screen recording and accessibility permissions to the terminal running the relay, then restart the relay. |
+| Text input fails with a clipboard error | On Windows (or desktops without IME support), `typeText` pastes through the clipboard and restores its previous contents. If the desktop clipboard exceeds 256 KiB or is unavailable, clear or shorten it and retry. |

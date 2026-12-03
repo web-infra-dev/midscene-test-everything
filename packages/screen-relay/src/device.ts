@@ -22,6 +22,7 @@ const keyAliases: Record<string, string> = {
   command: 'Meta',
   option: 'Alt',
   del: 'Delete',
+  spacebar: 'Space',
   ' ': 'Space',
 };
 
@@ -31,8 +32,12 @@ function keyCombo(value: string) {
     : value.lastIndexOf('+');
   const alias = (part: string) => keyAliases[part.toLowerCase()] ?? part;
   if (split < 0 || value === '+') return alias(value);
-  const modifiers = value.slice(0, split).split('+').map(alias);
-  const key = value.slice(split + 1);
+  const modifiers = value
+    .slice(0, split)
+    .split('+')
+    .map((part) => alias(part.trim()));
+  const rawKey = value.slice(split + 1);
+  const key = rawKey === ' ' ? rawKey : rawKey.trim();
   return [
     ...modifiers,
     /^[A-Z]$/.test(key) ? key.toLowerCase() : alias(key),
@@ -41,8 +46,19 @@ function keyCombo(value: string) {
 
 const device: DeviceDefinition<{ relayUrl?: string }> = {
   name: 'Screen Relay',
+  description:
+    'Controls a local, remote, or virtual desktop via screen-relay with mouse and keyboard input.',
   pointerType: 'mouse',
-  options: { type: 'object', properties: { relayUrl: { type: 'string' } } },
+  options: {
+    type: 'object',
+    properties: {
+      relayUrl: {
+        type: 'string',
+        description:
+          'Remote screen-relay Viewer URL, including #token=... if present',
+      },
+    },
+  },
   async connect({ relayUrl = process.env.MIDSCENE_SCREEN_RELAY_URL }) {
     if (!relayUrl)
       throw new Error('Provide --relay-url or set MIDSCENE_SCREEN_RELAY_URL.');
@@ -170,13 +186,19 @@ const device: DeviceDefinition<{ relayUrl?: string }> = {
         const paste = async (replace = false) => {
           const previous = await relay.clipboard();
           await relay.setClipboard(text);
+          let failed = false;
           try {
             if (replace) await clear();
             await relay.key(`${modifier}+v`);
             // The key acknowledgement can precede the application's clipboard read.
             await delay(windows ? 200 : 50);
+          } catch (error) {
+            failed = true;
+            throw error;
           } finally {
-            await relay.setClipboard(previous);
+            await relay.setClipboard(previous).catch((error) => {
+              if (!failed) throw error;
+            });
           }
         };
         // Windows translates even ASCII into layout keys, which the IME can consume.

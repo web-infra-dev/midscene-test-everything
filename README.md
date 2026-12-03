@@ -77,6 +77,16 @@ With [esp32-iphone-agent](https://github.com/onehumanbeing/esp32-iphone-agent), 
 
 [Set up the board and run your first test →](./packages/ios-esp32/README.md)
 
+### 🖥️ Screen Relay × Remote Desktop
+
+Midscene Connect uses [screen-relay](https://github.com/vercel-labs/screen-relay) to control local, remote, or virtual desktops across Windows, macOS, and Linux. In this demo on a remote Windows desktop, the agent creates `README.txt`, writes a URL in Notepad, then checks the filename and the full URL.
+
+<table align="center">
+  <tr><td width="480"><video src="https://github.com/user-attachments/assets/e2c4ab5f-9780-46f4-a8e1-8480e5669d1d" controls width="100%"></video></td></tr>
+</table>
+
+[Connect a remote desktop and run your first test →](./packages/screen-relay/README.md)
+
 ### 🤝 Showcase your solution
 
 We warmly welcome community contributions of successful integrations across different devices and scenarios! If you have built an alternative hardware solution, connectivity protocol, or unique platform practice, feel free to [open an issue](https://github.com/web-infra-dev/midscene-test-everything/issues/new) to let us know. We would love to feature and link your project right here for the community to see.
@@ -182,6 +192,7 @@ See the [contributing guide](./CONTRIBUTING.md) for local setup and development 
 - Special thanks to our community contributor, the [AVATR Robotic team](https://www.avatr.com), who spearheaded the development of the core architecture, camera calibration, and motion control for this physical testing solution, thoroughly validating it in real-world automotive cockpit scenarios.
 - [iphone-use](https://github.com/xhoantran/iphone-use) is the source of parts of the Bluetooth HID descriptors used in iOS AirLink.
 - The open-source [esp32-iphone-agent](https://github.com/onehumanbeing/esp32-iphone-agent) project provides all the low-level device capabilities in `ios-esp32`, including screen capture and Bluetooth HID control.
+- [screen-relay](https://github.com/vercel-labs/screen-relay) provides the desktop screen capture and mouse/keyboard input backend used by `@midscene/screen-relay`.
 
 ## 📖 License
 

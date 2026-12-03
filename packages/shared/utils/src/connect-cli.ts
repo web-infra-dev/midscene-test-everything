@@ -48,7 +48,10 @@ export async function serveConnectCli(...args: Parameters<typeof serveDevice>) {
     process.removeListener('SIGTERM', stop);
     void close().then(
       () => process.exit(process.exitCode ?? 0),
-      reportCliError,
+      (error) => {
+        reportCliError(error);
+        process.exit(1);
+      },
     );
   };
   process.once('SIGINT', stop);
