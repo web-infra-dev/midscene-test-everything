@@ -29,7 +29,7 @@ Midscene GUI Agent                              |                               
 
 ## 📋 Requirements
 
-- **Desktop under test**: Linux, macOS, or Windows with Node.js `22+` and the app you want to test (or a headless Linux virtual desktop in CI). Run `npx screen-relay@0.1.5 install --yes` on this machine once to install the desktop components. On macOS, grant screen recording and accessibility permissions to the terminal.
+- **Desktop under test**: Linux, macOS, or Windows with Node.js `22+` and the app you want to test (or a headless Linux virtual desktop in CI). Run `npx screen-relay install --yes` on this machine once to install the desktop components. On macOS, grant screen recording and accessibility permissions to the terminal.
 - **Test machine**: Node.js `22.12+` (22.x) or `24+`. To run Agent scripts, configure a vision model in your test project's `.env` file (see [Model setup](https://midscenejs.com/model-api-setup)).
 
 ## ⚡ Quick start
@@ -37,23 +37,35 @@ Midscene GUI Agent                              |                               
 ### 1. Share the desktop
 
 ```sh
-npx screen-relay@0.1.5 up -d
+npx screen-relay up -d
 ```
 
-- **Same machine**: use the printed **Viewer URL** (typically `http://127.0.0.1:8080/#token=...`) directly.
-- **Remote machine**: `screen-relay` listens on loopback by default. Forward port 8080 from the test machine with `ssh -N -L 8080:127.0.0.1:8080 user@desktop-host`, or expose `screen-relay` over HTTPS. Keep the `#token=...` fragment intact.
+On the same machine, use the full **Viewer URL** printed in the terminal. For testing from another machine, see [Remote access](https://screen-relay.dev/docs/remote-access).
 
-### 2. Connect from the test machine
+### 2. Start Midscene Connect on the test machine
+
+Replace `<viewer-url>` with the full **Viewer URL** from step 1 and run the command below.
 
 ```sh
 npx @midscene/screen-relay --relay-url '<viewer-url>'
 ```
 
-You can also pass the URL via `MIDSCENE_SCREEN_RELAY_URL` (recommended in CI or shared shells to keep `#token=...` out of command history) and change the Connect port with `--port <port>` (default `5820`).
+Leave the service running. Copy the **Connect URL** from the terminal into your test script.
 
-Use `--host <host>` to set the Connect API listen address (default `127.0.0.1`). Set its bearer token with `--token <token>`. On non-loopback addresses, Connect generates and prints a token by default. The Viewer URL carries the credential for the remote desktop.
+To preview the desktop in Playground, replace `<connect-url>` with the printed **Connect URL** and run this command in another terminal.
 
-Keep the terminal open and use the printed **Connect URL** in your scripts. To preview the desktop, run `npx @midscene/connect playground --url http://127.0.0.1:5820` in another terminal.
+```sh
+npx @midscene/connect playground --url '<connect-url>'
+```
+
+<details>
+<summary>Optional settings</summary>
+
+- In CI or a shared shell, supply the Viewer URL through the `MIDSCENE_SCREEN_RELAY_URL` environment variable and omit `--relay-url` to keep the desktop access token out of shell history.
+- Connect listens on `127.0.0.1:5820` by default. Use `--host` and `--port` to change the address and port.
+- Use `--token` to set the Connect API bearer token. On non-loopback addresses, Connect generates and prints this token by default.
+
+</details>
 
 <details>
 <summary>Run from a repository checkout</summary>
@@ -88,12 +100,11 @@ try {
 node --env-file=.env desktop-test.mjs
 ```
 
-Press Ctrl+C in the adapter terminal to close the Connect service. Run `npx screen-relay@0.1.5 down` on the desktop to stop sharing it.
+Press Ctrl+C in the adapter terminal to close the Connect service. Run `npx screen-relay down` on the desktop to stop sharing it.
 
 ## 🛠️ Troubleshooting
 
 | Symptom | What to check |
 | --- | --- |
-| The test machine cannot reach a remote desktop at `127.0.0.1:8080` | If the relay listens on remote loopback, run `ssh -N -L 8080:127.0.0.1:8080 user@desktop-host` on the test machine. Keep the tunnel open and connect to `http://127.0.0.1:8080/#token=...` (keeping the original token). |
 | Screenshots work, but input fails with `Another controller holds control` or `A viewer took control` | A viewer can take control automatically when the desktop is idle. Select **Release control** in the viewer or close it, then retry. |
 | A Mac shows a black screen or ignores input | In **System Settings → Privacy & Security** on the Mac under test, grant screen recording and accessibility permissions to the terminal running the relay, then restart the relay. |

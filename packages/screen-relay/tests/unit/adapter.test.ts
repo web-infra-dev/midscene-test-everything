@@ -80,61 +80,96 @@ test('rejects malformed viewer URLs without disclosing credentials', async () =>
   ).rejects.toThrow('Expected an HTTP or HTTPS Viewer URL.');
 });
 
-test('X11 restores clipboard text after successful and rejected Unicode paste', async (t) => {
-  let clipboard = '';
-  let rejectPaste = false;
-  const pasted: string[] = [];
-  const server = createServer(async (req, res) => {
-    if (req.url === '/capabilities')
-      return res.end(
-        JSON.stringify({
-          backend: 'x11',
-          screenshot: 'png',
-          clipboard: true,
-          ime: false,
-          input: { keyboard: true },
-          max_input_batch: 64,
-        }),
-      );
-    if (req.url === '/clipboard' && req.method === 'GET')
-      return res.end(JSON.stringify({ text: clipboard }));
-    const chunks = [];
-    for await (const chunk of req) chunks.push(chunk);
-    const body = Buffer.concat(chunks);
-    if (req.url === '/clipboard') {
-      clipboard = body.toString();
-      return res.end(JSON.stringify({ length: body.length }));
+const keyCodes = (buf: Buffer) => {
+  const codes: number[] = [];
+  for (let i = 0; i < buf.length; i += 16) {
+    if (buf.readUInt8(i) === 1) codes.push(buf.readUInt16BE(i + 2));
+  }
+  return codes;
+};
+
+for (const backend of ['x11', 'windows']) {
+  test(`${backend} restores clipboard text after successful and rejected paste`, async (t) => {
+    let clipboard = '';
+    let rejectPaste = false;
+    let rejectRead = false;
+    const keys: number[][] = [];
+    const pasted: string[] = [];
+    const server = createServer(async (req, res) => {
+      if (req.url === '/capabilities')
+        return res.end(
+          JSON.stringify({
+            backend,
+            screenshot: 'png',
+            clipboard: true,
+            ime: backend === 'windows',
+            input: { keyboard: true },
+            max_input_batch: 64,
+          }),
+        );
+      if (req.url === '/clipboard' && req.method === 'GET')
+        return rejectRead
+          ? res.writeHead(503).end()
+          : res.end(JSON.stringify({ text: clipboard }));
+      const chunks = [];
+      for await (const chunk of req) chunks.push(chunk);
+      const body = Buffer.concat(chunks);
+      if (req.url === '/clipboard') {
+        clipboard = body.toString();
+        return res.end(JSON.stringify({ length: body.length }));
+      }
+      if (req.url === '/input') {
+        keys.push(keyCodes(body));
+        if (rejectPaste)
+          return res
+            .writeHead(409)
+            .end(JSON.stringify({ error: 'control_taken' }));
+        pasted.push(clipboard);
+        return res.end(JSON.stringify({ applied: body.length / 16 }));
+      }
+      res.writeHead(404).end();
+    });
+    server.listen(0, '127.0.0.1');
+    await once(server, 'listening');
+    t.onTestFinished(() => {
+      server.closeAllConnections();
+      server.close();
+    });
+    const url = await startCli(t, [], {
+      MIDSCENE_SCREEN_RELAY_URL: `http://127.0.0.1:${(server.address() as AddressInfo).port}`,
+    });
+    const type = (text = '北京天气') =>
+      request(url, 'primitives/typeText', { text });
+    await type();
+    const sample = backend === 'windows' ? 'readme-video.md' : 'café';
+    await type(sample);
+    expect(pasted).toEqual(['北京天气', sample]);
+    expect(clipboard).toBe('');
+    clipboard = 'prior selection';
+    if (backend === 'windows') {
+      const value =
+        'https://github.com/web-infra-dev/midscene-test-everything/tree/docs/readme-video';
+      const replace = () =>
+        request(url, 'primitives/typeText', { text: value, replace: true });
+      await replace();
+      expect(keys.slice(-2)).toEqual([
+        [224, 4, 42],
+        [224, 25],
+      ]);
+      expect(pasted.at(-1)).toBe(value);
+      expect(clipboard).toBe('prior selection');
+      rejectRead = true;
+      const count = keys.length;
+      await expect(replace()).rejects.toThrow(/ACTION_FAILED/);
+      expect(keys).toHaveLength(count);
+      expect(clipboard).toBe('prior selection');
+      rejectRead = false;
     }
-    if (req.url === '/input') {
-      if (rejectPaste)
-        return res
-          .writeHead(409)
-          .end(JSON.stringify({ error: 'control_taken' }));
-      pasted.push(clipboard);
-      return res.end(JSON.stringify({ applied: body.length / 16 }));
-    }
-    res.writeHead(404).end();
+    rejectPaste = true;
+    await expect(type()).rejects.toThrow(/ACTION_FAILED/);
+    expect(clipboard).toBe('prior selection');
   });
-  server.listen(0, '127.0.0.1');
-  await once(server, 'listening');
-  t.onTestFinished(() => {
-    server.closeAllConnections();
-    server.close();
-  });
-  const url = await startCli(t, [], {
-    MIDSCENE_SCREEN_RELAY_URL: `http://127.0.0.1:${(server.address() as AddressInfo).port}`,
-  });
-  const type = (text = '北京天气') =>
-    request(url, 'primitives/typeText', { text });
-  await type();
-  await type('café');
-  expect(pasted).toEqual(['北京天气', 'café']);
-  expect(clipboard).toBe('');
-  clipboard = 'prior selection';
-  rejectPaste = true;
-  await expect(type()).rejects.toThrow(/ACTION_FAILED/);
-  expect(clipboard).toBe('prior selection');
-});
+}
 
 test('translates key combos and scroll parameters for screen-relay', async (t) => {
   const inputs: Buffer[] = [];
@@ -168,13 +203,6 @@ test('translates key combos and scroll parameters for screen-relay', async (t) =
   const url = await startCli(t, [], {
     MIDSCENE_SCREEN_RELAY_URL: `http://127.0.0.1:${(server.address() as AddressInfo).port}`,
   });
-  const keyCodes = (buf: Buffer) => {
-    const codes: number[] = [];
-    for (let i = 0; i < buf.length; i += 16) {
-      if (buf.readUInt8(i) === 1) codes.push(buf.readUInt16BE(i + 2));
-    }
-    return codes;
-  };
   await request(url, 'primitives/keyboardPress', { key: 'Control+A' });
   await request(url, 'primitives/keyboardPress', { key: 'Command+V' });
   await request(url, 'primitives/keyboardPress', { key: 'Del' });

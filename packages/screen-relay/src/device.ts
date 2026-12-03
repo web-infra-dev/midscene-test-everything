@@ -166,33 +166,29 @@ const device: DeviceDefinition<{ relayUrl?: string }> = {
         opts?: { replace?: boolean; focusOnly?: boolean },
       ) => {
         if (opts?.focusOnly) return;
-        if (opts?.replace) await clear();
-        if (!text) return;
-        const paste = async () => {
-          let previous: string | undefined;
-          try {
-            previous = await relay.clipboard();
-          } catch {
-            // Proceed with setClipboard; if clipboard or transport is broken it will fail there.
-          }
-          let failed = false;
+        const windows = caps.backend === 'windows';
+        const paste = async (replace = false) => {
+          const previous = await relay.clipboard();
           await relay.setClipboard(text);
           try {
+            if (replace) await clear();
             await relay.key(`${modifier}+v`);
-            await delay(50);
-          } catch (error) {
-            failed = true;
-            throw error;
+            // The key acknowledgement can precede the application's clipboard read.
+            await delay(windows ? 200 : 50);
           } finally {
-            if (previous !== undefined) {
-              await relay.setClipboard(previous).catch((error) => {
-                if (!failed) throw error;
-              });
-            }
+            await relay.setClipboard(previous);
           }
         };
-        if (caps.clipboard && !caps.ime && /[\u0080-\u{10ffff}]/u.test(text))
-          return paste();
+        // Windows translates even ASCII into layout keys, which the IME can consume.
+        if (
+          text &&
+          caps.clipboard &&
+          (windows || (!caps.ime && /[\u0080-\u{10ffff}]/u.test(text)))
+        ) {
+          return paste(opts?.replace);
+        }
+        if (opts?.replace) await clear();
+        if (!text) return;
         try {
           await relay.type(text);
         } catch (error) {
