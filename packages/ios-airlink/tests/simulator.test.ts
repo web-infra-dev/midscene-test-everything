@@ -66,38 +66,31 @@ test('SimulatorInputSession maps tap, home, back, and unicode text actions', asy
   ]);
 });
 
-test('SimulatorInputSession visits every corner in swipePath and propagates lift errors', async () => {
-  const sent: Record<string, unknown>[] = [];
+test('dense simulator swipes preserve waypoints within the gesture duration budget', async () => {
+  const points = Array.from({ length: 101 }, (_, x) => ({
+    x,
+    y: x % 2 === 0 ? 200 : 600,
+  }));
+  const visited: typeof points = [];
   const input = new SimulatorInputSession('SIM-UDID-1', {
-    send: async (command) => {
-      sent.push(command);
+    send: async ({ phase, x, y }) => {
+      if (phase === 'down' || phase === 'move')
+        visited.push({
+          x: Math.round(Number(x) * 400),
+          y: Math.round(Number(y) * 800),
+        });
     },
     close: async () => {},
   });
+  const start = performance.now();
+  await input.execute({ type: 'swipePath', points, durationMs: 100 }, screen);
+  const elapsed = performance.now() - start;
+  assert.deepEqual(visited, points);
+  // Allow scheduler jitter while catching both unpaced and 20 ms-per-segment swipes.
+  assert.ok(elapsed >= 90 && elapsed < 1000, `Swipe took ${elapsed} ms`);
+});
 
-  await input.execute(
-    {
-      type: 'swipePath',
-      points: [
-        { x: 100, y: 200 },
-        { x: 300, y: 200 },
-        { x: 300, y: 600 },
-      ],
-      durationMs: 120,
-    },
-    screen,
-  );
-  assert.ok(
-    sent.some(
-      (cmd) =>
-        cmd.op === 'touch' &&
-        cmd.phase === 'move' &&
-        cmd.x === 0.75 &&
-        cmd.y === 0.25,
-    ),
-    'expected swipePath to visit the corner waypoint',
-  );
-
+test('SimulatorInputSession propagates lift errors', async () => {
   const failingLift = new SimulatorInputSession('SIM-UDID-1', {
     send: async (command) => {
       if (command.phase === 'up') throw new Error('lift failed');

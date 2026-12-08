@@ -404,7 +404,9 @@ export class SimulatorInputSession implements DeviceInputSession {
           segments,
           Math.max(2, Math.round(durationMs / MOVE_INTERVAL_MS)),
         );
-        const stepDelay = Math.max(MOVE_INTERVAL_MS, durationMs / totalSteps);
+        const startedAt = performance.now();
+        const stepInterval = durationMs / totalSteps;
+        let step = 0;
         let remainingSteps = totalSteps;
         let remainingLength = totalLength;
         for (let seg = 0; seg < segments; seg++) {
@@ -429,7 +431,9 @@ export class SimulatorInputSession implements DeviceInputSession {
           const b = points[seg + 1];
           for (let s = 1; s <= segSteps; s++) {
             signal.throwIfAborted();
-            await delay(stepDelay, undefined, { signal });
+            const waitMs =
+              startedAt + ++step * stepInterval - performance.now();
+            if (waitMs > 0) await delay(waitMs, undefined, { signal });
             const localT = s / segSteps;
             await this.touch(
               'move',
