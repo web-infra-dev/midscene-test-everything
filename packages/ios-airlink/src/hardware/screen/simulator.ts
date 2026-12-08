@@ -38,7 +38,7 @@ export async function listSimulators(): Promise<SimulatorDevice[]> {
     const { stdout } = await execute(
       '/usr/bin/xcrun',
       ['simctl', 'list', 'devices', 'booted', '--json'],
-      { timeout: 10_000, maxBuffer: 4 * 1024 * 1024 },
+      { timeout: 30_000, maxBuffer: 4 * 1024 * 1024 },
     );
     const parsed = JSON.parse(stdout) as {
       devices?: Record<string, SimctlDeviceEntry[]>;
@@ -65,15 +65,18 @@ export async function listSimulators(): Promise<SimulatorDevice[]> {
     }
     return results.sort((a, b) => a.name.localeCompare(b.name));
   } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    if (/ENOENT|unable to find utility "simctl"/i.test(message)) return [];
-    throw new Error(`无法列出 iOS 模拟器：${message}`);
+    const err = error as Error & { killed?: boolean; stderr?: string };
+    const detail = err.stderr?.trim() || err.message || String(error);
+    if (/ENOENT|unable to find utility "simctl"/i.test(detail)) return [];
+    throw new Error(
+      `无法列出 iOS 模拟器：${err.killed ? `命令超时 (${detail})` : detail}`,
+    );
   }
 }
 
 export async function captureSimulatorFrame(
   udid: string,
-  timeoutMs = 10_000,
+  timeoutMs = 15_000,
 ): Promise<{ jpeg: Buffer; width: number; height: number }> {
   const file = join(tmpdir(), `midscene-sim-${randomUUID()}.jpg`);
   try {
@@ -108,7 +111,7 @@ export class SimulatorScreenSession implements ScreenSession {
 
   static async open(udid: string): Promise<SimulatorScreenSession> {
     const session = new SimulatorScreenSession(udid);
-    await session.getFrame({ fresh: true, timeoutMs: 10_000 });
+    await session.getFrame({ fresh: true, timeoutMs: 30_000 });
     return session;
   }
 

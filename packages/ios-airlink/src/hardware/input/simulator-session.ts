@@ -91,7 +91,7 @@ class NativeSimulatorHIDTransport implements SimulatorHIDTransport {
         settled = true;
         this.child.kill();
         reject(new Error('iOS 模拟器输入服务启动超时。'));
-      }, 15_000);
+      }, 30_000);
 
       this.child.stderr.on('data', (chunk: Buffer) => {
         this.stderr = `${this.stderr}${chunk}`.slice(-4096);

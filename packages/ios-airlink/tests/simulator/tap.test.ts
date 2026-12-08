@@ -95,5 +95,5 @@ test.skipIf(!process.env.AIRLINK_SIMULATOR_UDID)(
       rmSync(dir, { recursive: true, force: true });
     }
   },
-  60_000,
+  120_000,
 );
